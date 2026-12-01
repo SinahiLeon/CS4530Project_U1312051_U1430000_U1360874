@@ -15,6 +15,11 @@ class CloudRepository {
         auth.createUserWithEmailAndPassword(email, password).await()
     }
 
+    // Sign into an existing account
+    suspend fun signIn(email: String, password: String) {
+        auth.signInWithEmailAndPassword(email, password).await()
+    }
+
     // sign out of the current account
     fun signOut() {
         auth.signOut()
