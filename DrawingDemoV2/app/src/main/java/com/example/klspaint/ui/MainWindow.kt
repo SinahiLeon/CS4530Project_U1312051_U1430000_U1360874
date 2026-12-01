@@ -43,14 +43,23 @@ import com.example.klspaint.ui.theme.Background
 import com.example.klspaint.ui.theme.onBackground
 import com.example.klspaint.viewmodel.KLSViewModel
 import androidx.compose.runtime.getValue
+import com.example.klspaint.viewmodel.AuthViewModel
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainWindow(
     klsViewModel: KLSViewModel,
-    myNavController: NavHostController
+    myNavController: NavHostController,
+    authViewModel: AuthViewModel
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
 
     // get saved drawings from Room
     val drawings by klsViewModel.allDrawings.collectAsStateWithLifecycle()
@@ -82,11 +91,42 @@ fun MainWindow(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { /* do something */ }) {
+                    IconButton(onClick = { menuExpanded = true }) {
                         Icon(
                             imageVector = Icons.Default.Menu,
                             contentDescription = "Menu"
                         )
+                    }
+
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        if (authViewModel.currentUser == null) {
+                            DropdownMenuItem(
+                                text = { Text( "Sign In / Sign Up") },
+                                onClick = {
+                                    menuExpanded = false
+                                    myNavController.navigate("login")
+                                }
+                            )
+                        } else {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(authViewModel.currentUser?.email ?: "")
+                                },
+                                onClick = {},
+                                enabled = false
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("Sign Out") },
+                                onClick = {
+                                    authViewModel.signOut()
+                                    menuExpanded = false
+                                }
+                            )
+                        }
                     }
                 },
                 actions = {
