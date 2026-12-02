@@ -49,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import com.example.klspaint.viewmodel.CloudViewModel
 
 
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -56,6 +57,7 @@ import androidx.compose.material3.DropdownMenuItem
 @Composable
 fun MainWindow(
     klsViewModel: KLSViewModel,
+    cloudViewModel: CloudViewModel,
     myNavController: NavHostController,
     authViewModel: AuthViewModel
 ) {
@@ -190,6 +192,19 @@ fun MainWindow(
                         ) {
                             Text("${drawing.name}", fontSize = 24.sp)
                             Spacer(modifier = Modifier.width(10.dp))
+                            Button(
+                                onClick = {
+                                   cloudViewModel.saveToCloud(drawing.name, drawing.imagePath)
+                                }, colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color.Black
+                                ), modifier = Modifier
+                                    .semantics {
+                                        contentDescription = "Backup drawing ${drawing.id}"
+                                    }
+                            ) {
+                                Text("Backup")
+                            }
                             Button(
                                 onClick = {
                                     klsViewModel.shareDrawing(drawing)

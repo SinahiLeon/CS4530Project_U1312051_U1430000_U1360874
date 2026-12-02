@@ -1,11 +1,24 @@
 package com.example.klspaint.data
 
+import android.net.Uri
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.tasks.await
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
+import com.google.firebase.storage.storage
+import java.io.File
 
 class CloudRepository {
 
     private val auth = FirebaseAuth.getInstance()
+    private val db = Firebase.firestore
+    private val storageRef = Firebase.storage.reference
+    var message by mutableStateOf("")
+    var dataString by mutableStateOf("")
 
     // get currently signed-in user
     val currentUser get() = auth.currentUser
@@ -25,5 +38,64 @@ class CloudRepository {
         auth.signOut()
     }
 
+    // Retrieves all drawings that are stored to the cloud
+    suspend fun getCloudImages() {
+        val user = currentUser
+        if (user != null) {
+            try {
+                // Query Firestore for documents matching their userId
+                val snapshot = db.collection("CloudDrawings")
+                    .whereEqualTo("userId", user.uid)
+                    .get()
+                    .await()
+                val doc = snapshot.documents.joinToString("\n") { it.data.toString() }
+                dataString = doc.ifEmpty { "No cloud drawings found" }
+            } catch (e: Exception) {
+                Log.e("Firestore", "Error fetching", e)
+            }
+        } else {
+            message = "User not signed in"
+        }
+    }
 
+    suspend fun saveToCloud(title: String, imagePath: String) {
+        val user = currentUser
+        if (user == null) {
+            message = "User not signed in"
+            return
+        }
+
+        try {
+            message = "Uploading image to Firebase Storage..."
+            val file = File(imagePath)
+            if (!file.exists()) {
+                message = "Local image file not found"
+                return
+            }
+
+            val imagePathInStorage = "drawings/${user.uid}/$title.png"
+
+            // store drawing image in storage
+            val fileRef = storageRef.child(imagePathInStorage)
+            fileRef.putFile(Uri.fromFile(file)).await()
+
+            // get the url of the image we just added
+            val downloadUrl = fileRef.downloadUrl.await().toString()
+
+            // store metadata in firestore, plus url of drawing
+            val newData = hashMapOf(
+                "userId" to user.uid,
+                "imageUrl" to downloadUrl,
+                "timestamp" to System.currentTimeMillis(),
+                "title" to title,
+            )
+
+            val docRef = db.collection("CloudDrawings").add(newData).await()
+            message = "Data saved with ID: ${docRef.id}"
+
+        } catch (e: Exception) {
+            message = "Error saving to cloud: ${e.message}"
+            Log.e("Firestore", "Error saving", e)
+        }
+    }
 }
