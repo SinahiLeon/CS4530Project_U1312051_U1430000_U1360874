@@ -72,7 +72,7 @@ fun MainWindow(
             ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let {
-            klsViewModel.importImage(it);
+            klsViewModel.importImage(it)
             myNavController.navigate("canvas")
         }
     }
@@ -190,11 +190,16 @@ fun MainWindow(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("${drawing.name}", fontSize = 24.sp)
+                            Text(drawing.name, fontSize = 24.sp)
                             Spacer(modifier = Modifier.width(10.dp))
                             Button(
                                 onClick = {
-                                   cloudViewModel.saveToCloud(drawing.name, drawing.imagePath)
+                                    if(authViewModel.currentUser == null) {
+                                        myNavController.navigate("login")
+                                    }
+                                    else {
+                                        cloudViewModel.saveToCloud(drawing.name, drawing.imagePath)
+                                    }
                                 }, colors = ButtonDefaults.buttonColors(
                                     containerColor = Color.White,
                                     contentColor = Color.Black
