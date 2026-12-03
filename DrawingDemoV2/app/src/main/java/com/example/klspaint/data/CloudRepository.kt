@@ -29,7 +29,7 @@ class CloudRepository {
         auth.createUserWithEmailAndPassword(email, password).await()
     }
 
-    // Sign into an existing account
+    // Sign in to an existing account
     suspend fun signIn(email: String, password: String) {
         auth.signInWithEmailAndPassword(email, password).await()
     }
@@ -115,30 +115,36 @@ class CloudRepository {
 
         try {
             message = "Sharing image to Firebase Storage..."
-            val file = File(imagePath)
-            if (!file.exists()) {
-                message = "Local image file not found"
-                return
+
+            val downloadUrl: String
+
+            if (imagePath.startsWith("https://")) {
+                // Reuse the existing cloud image URL
+                downloadUrl = imagePath
+            } else {
+                val file = File(imagePath)
+
+                if (!file.exists()) {
+                    message = "Local image file not found"
+                    return
+                }
+
+                val imagePathInStorage = "drawings/${user.uid}/$title.png"
+
+                // Store drawing image in storage
+                val fileRef = storageRef.child(imagePathInStorage)
+
+                fileRef.putFile(Uri.fromFile(file)).await()
+
+                // Get the URL of the image
+                downloadUrl = fileRef.downloadUrl.await().toString()
             }
 
-            val imagePathInStorage = "drawings/${user.uid}/$title.png"
-
-
-
-            // store drawing image in storage
-//            val fileRef = storageRef.child(imagePathInStorage)
-            // add image if it doesn't already exist
-//            if(fileRef.downloadUrl.await().toString().isEmpty())
-//                fileRef.putFile(Uri.fromFile(file)).await()
-
-            // get the url of the image we just added
-//            val downloadUrl = fileRef.downloadUrl.await().toString()
-
-            // store metadata in firestore, plus url of drawing
+            // Store metadata in Firestore, plus URL of drawing
             val newData = hashMapOf(
                 "senderId" to user.uid,
-    //                "imageUrl" to downloadUrl,
-                "receiverEmail" to email.lowercase(),
+                "imageUrl" to downloadUrl,
+                "receiverEmail" to email.trim().lowercase(),
                 "senderEmail" to user.email?.lowercase(),
                 "timestamp" to System.currentTimeMillis(),
                 "title" to title,
@@ -146,10 +152,13 @@ class CloudRepository {
 
             val docRef = db.collection("SharedDrawings").add(newData).await()
             message = "Data saved with ID: ${docRef.id}"
+            Log.d("Firestore", message)
 
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
-            message = "Error saving to cloud: ${e.message}"
-            Log.e("Firestore", "Error saving", e)
+            message = "Error sharing to cloud: ${e.message}"
+            Log.e("Firestore", "Error sharing", e)
         }
     }
 
