@@ -1,6 +1,8 @@
 package com.example.klspaint.data
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.example.klspaint.BuildConfig
 import com.example.klspaint.model.KLSDrawing
 import com.example.klspaint.viewmodel.ApiClient
@@ -13,15 +15,24 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDateTime
 
 class KLSRepository(val scope: CoroutineScope, private val dao: KLSDAO) {
     val allDrawings = dao.allDrawings()
-
-    // TODO: don't allow duplicate title names for easier cloud stuff
+    @RequiresApi(Build.VERSION_CODES.O)
     fun addDrawing(klsDrawing: KLSDrawing){
         scope.launch {
-            dao.addDrawing(klsDrawing)
+            allDrawings.collect { currentList ->
+                var namePresent = currentList.any { it.name == klsDrawing.name }
+                while(namePresent) {
+                    klsDrawing.name = LocalDateTime.now().toString()
+                    namePresent = currentList.any { it.name == klsDrawing.name }
+                }
+                dao.addDrawing(klsDrawing)
+            }
         }
     }
 
