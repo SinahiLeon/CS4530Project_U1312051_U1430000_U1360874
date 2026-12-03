@@ -190,9 +190,30 @@ class KLSViewModel(
         }
     }
 
-    fun loadDrawingCloud(drawing: com.example.klspaint.model.KLSDrawing) {
+    fun loadDrawingCloud(drawing: KLSDrawing) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            // TODO: fill this in
+            try {
+                // Download the image from the cloud
+                val bitmap = java.net.URL(drawing.imagePath)
+                    .openStream().use { inputStream ->
+                        android.graphics.BitmapFactory
+                            .decodeStream(inputStream)
+                            ?.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+                    } ?: return@launch
+
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    // Create a local path so the drawing can be edited and saved
+                    currentDrawing = KLSDrawing(genFilePath(), drawing.name)
+                    currentDrawingName = drawing.name
+
+                    image = bitmap
+                    canvas = android.graphics.Canvas(bitmap)
+
+                    getAiAnalysis(bitmap.asImageBitmap())
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("CloudDrawing", "Error loading cloud drawing", e)
+            }
         }
     }
 

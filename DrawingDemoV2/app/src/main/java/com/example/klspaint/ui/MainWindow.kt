@@ -335,8 +335,7 @@ fun MainWindow(
 
                             Button(
                                 onClick = {
-                                    // TODO: uncomment later
-//                                    klsViewModel.loadDrawingCloud(cloudDrawing)
+                                    klsViewModel.loadDrawingCloud(cloudDrawing)
                                     myNavController.navigate("canvas")
                                 },
                                 colors = ButtonDefaults.buttonColors(
