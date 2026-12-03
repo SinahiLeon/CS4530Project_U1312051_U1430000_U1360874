@@ -150,7 +150,7 @@ fun MainWindow(
                             DropdownMenuItem(
                                 text = { Text("Sign Out") },
                                 onClick = {
-                                    authViewModel.signOut()
+                                    authViewModel.signOut {cloudViewModel.resetState()}
                                     menuExpanded = false
                                 }
                             )

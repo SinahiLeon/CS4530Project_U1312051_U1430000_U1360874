@@ -9,9 +9,9 @@ import com.example.klspaint.data.CloudRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
-
-    private val repository = CloudRepository()
+class AuthViewModel(
+    private val repository: CloudRepository
+) : ViewModel() {
 
     // Authentication state
     var currentUser by mutableStateOf(repository.currentUser)
@@ -58,12 +58,13 @@ class AuthViewModel : ViewModel() {
     }
 
     // sign out of the current account
-    fun signOut() {
+    fun signOut(onSignedOut: () -> Unit = {}) {
         if (isLoading) return
 
         repository.signOut()
         currentUser = null
         errorMessage = ""
+        onSignedOut()
     }
 
 

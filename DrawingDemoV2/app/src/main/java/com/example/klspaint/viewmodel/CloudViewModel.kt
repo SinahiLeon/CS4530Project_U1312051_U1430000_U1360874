@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.klspaint.data.CloudRepository
 import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.launch
@@ -49,12 +50,18 @@ class CloudViewModel(
             cloudRepository.shareToCloud(title, imagePath, email)
         }
     }
+
+    fun resetState() {
+        cloudSnapshot = null
+        sharedWithSnapshot = null
+        sharedBySnapshot = null
+    }
 }
 
 object CloudViewModelProvider {
-    val Factory = androidx.lifecycle.viewmodel.viewModelFactory {
+    fun Factory(repository: CloudRepository) = viewModelFactory {
         initializer {
-            CloudViewModel(CloudRepository())
+            CloudViewModel(repository)
         }
     }
 }

@@ -37,12 +37,13 @@ class CloudRepository {
     // sign out of the current account
     fun signOut() {
         auth.signOut()
-        // TODO: reset and clear model data
+        message = ""
+        dataString = ""
     }
 
     // Retrieves all drawings that are stored to the cloud
     suspend fun getCloudImages(): QuerySnapshot? {
-        val user = currentUser;
+        val user = currentUser
         if (user != null) {
             try {
                 // Query Firestore for documents matching their userId
@@ -153,7 +154,7 @@ class CloudRepository {
     }
 
     suspend fun getSharedImages(isReceiver: Boolean): QuerySnapshot? {
-        val user = currentUser;
+        val user = currentUser
         if (user != null) {
             try {
                 if(!isReceiver){
