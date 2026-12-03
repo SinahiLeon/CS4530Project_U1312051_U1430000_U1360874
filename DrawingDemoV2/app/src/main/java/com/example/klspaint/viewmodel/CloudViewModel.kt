@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import com.example.klspaint.data.CloudRepository
+import com.google.firebase.firestore.QuerySnapshot
 import kotlinx.coroutines.launch
 
 class CloudViewModel(
@@ -17,15 +18,35 @@ class CloudViewModel(
     val dataString get() = cloudRepository.dataString
 
 
+    var cloudSnapshot by mutableStateOf<QuerySnapshot?>(null)
+        private set
+    var sharedWithSnapshot by mutableStateOf<QuerySnapshot?>(null)
+        private set
+    var sharedBySnapshot by mutableStateOf<QuerySnapshot?>(null)
+        private set
+
     fun getCloudImages() {
         viewModelScope.launch {
-            cloudRepository.getCloudImages()
+            cloudSnapshot = cloudRepository.getCloudImages()
+        }
+    }
+
+    fun getSharedImages() {
+        viewModelScope.launch {
+            sharedWithSnapshot = cloudRepository.getSharedImages(isReceiver = false)
+            sharedBySnapshot = cloudRepository.getSharedImages(isReceiver = true)
         }
     }
 
     fun saveToCloud(title: String, imagePath: String) {
         viewModelScope.launch {
             cloudRepository.saveToCloud(title, imagePath)
+        }
+    }
+
+    fun shareToCloud(title: String, imagePath: String, email: String) {
+        viewModelScope.launch {
+            cloudRepository.shareToCloud(title, imagePath, email)
         }
     }
 }

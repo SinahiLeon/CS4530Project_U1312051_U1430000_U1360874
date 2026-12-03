@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 class KLSRepository(val scope: CoroutineScope, private val dao: KLSDAO) {
     val allDrawings = dao.allDrawings()
 
+    // TODO: don't allow duplicate title names for easier cloud stuff
     fun addDrawing(klsDrawing: KLSDrawing){
         scope.launch {
             dao.addDrawing(klsDrawing)

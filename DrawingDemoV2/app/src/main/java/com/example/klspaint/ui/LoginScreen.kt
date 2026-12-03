@@ -1,5 +1,6 @@
 package com.example.klspaint.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -8,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.klspaint.ui.theme.Surface
 import com.example.klspaint.viewmodel.AuthViewModel
 
 @Composable
@@ -25,10 +27,13 @@ import com.example.klspaint.viewmodel.AuthViewModel
             }
         }
 
-        Scaffold { innerPadding ->
+        Scaffold(
+            containerColor = Surface
+        ) { innerPadding ->
             Column (
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(Surface)
                     .padding(innerPadding)
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
