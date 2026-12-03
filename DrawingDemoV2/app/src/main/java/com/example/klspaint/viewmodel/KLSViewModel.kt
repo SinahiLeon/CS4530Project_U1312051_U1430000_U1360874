@@ -25,6 +25,7 @@ import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.contentnegotiation.*
 import kotlinx.serialization.json.Json
+import com.example.klspaint.data.CloudRepository
 
 
 class KLSViewModel(
@@ -33,6 +34,8 @@ class KLSViewModel(
 ) : ViewModel() {
     // strokes = holds all strokes in drawing. Canvas will redraw
     // itself as it observes strokes change
+
+    private val cloudRepository = CloudRepository()
 
     val allDrawings: StateFlow<List<KLSDrawing?>> =
         repository.allDrawings.stateIn(
@@ -165,6 +168,11 @@ class KLSViewModel(
             }
 
             repository.addDrawing(currentDrawing)
+
+            // automatically backs up drawing if user is signed in
+            if (cloudRepository.currentUser != null) {
+                cloudRepository.saveToCloud(name, file.absolutePath)
+            }
         }
     }
 
