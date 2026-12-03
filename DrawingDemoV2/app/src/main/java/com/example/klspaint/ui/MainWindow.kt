@@ -414,10 +414,18 @@ fun MainWindow(
                         cloudViewModel.sharedBySnapshot?.documents?.forEach { drawing ->
                             val title = drawing.getString("title") ?: "Untitled"
                             val receiverEmail = drawing.getString("receiverEmail")
+                            val imageUrl = drawing.getString("imageUrl") ?: ""
+                            val cloudDrawing = KLSDrawing(
+                                imagePath = imageUrl,
+                                name = title
+                            )
 
                             Button(
                                 onClick = {
+                                    // TODO: uncomment later
+//                                    klsViewModel.loadDrawingCloud(cloudDrawing)
                                     myNavController.navigate("canvas")
+
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Background,
@@ -479,9 +487,17 @@ fun MainWindow(
                         cloudViewModel.sharedWithSnapshot?.documents?.forEach { drawing ->
                             val title = drawing.getString("title") ?: "Untitled"
                             val senderEmail = drawing.getString("senderEmail")
+                            val imageUrl = drawing.getString("imageUrl") ?: ""
+                            val cloudDrawing = KLSDrawing(
+                                imagePath = imageUrl,
+                                name = title
+                            )
+
 
                             Button(
                                 onClick = {
+                                    // TODO: uncomment later
+//                                    klsViewModel.loadDrawingCloud(cloudDrawing)
                                     myNavController.navigate("canvas")
                                 },
                                 colors = ButtonDefaults.buttonColors(

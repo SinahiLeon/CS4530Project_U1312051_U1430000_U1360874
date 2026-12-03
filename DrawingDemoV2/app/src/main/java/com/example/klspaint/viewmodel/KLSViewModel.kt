@@ -190,6 +190,12 @@ class KLSViewModel(
         }
     }
 
+    fun loadDrawingCloud(drawing: com.example.klspaint.model.KLSDrawing) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            // TODO: fill this in
+        }
+    }
+
     fun deleteDrawing() {
         _root_ide_package_.java.io.File(currentDrawing.imagePath).delete()
         repository.deleteDrawing(currentDrawing)
