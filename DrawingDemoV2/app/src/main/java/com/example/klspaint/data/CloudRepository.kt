@@ -81,16 +81,16 @@ class CloudRepository {
             val imagePathInStorage = "drawings/${user.uid}/$title.png"
 
             // store drawing image in storage
-//            val fileRef = storageRef.child(imagePathInStorage)
-//            fileRef.putFile(Uri.fromFile(file)).await()
+            val fileRef = storageRef.child(imagePathInStorage)
+            fileRef.putFile(Uri.fromFile(file)).await()
 
             // get the url of the image we just added
-//            val downloadUrl = fileRef.downloadUrl.await().toString()
+            val downloadUrl = fileRef.downloadUrl.await().toString()
 
             // store metadata in firestore, plus url of drawing
             val newData = hashMapOf(
                 "userId" to user.uid,
-//                "imageUrl" to downloadUrl,
+                "imageUrl" to downloadUrl,
                 "timestamp" to System.currentTimeMillis(),
                 "title" to title,
             )
