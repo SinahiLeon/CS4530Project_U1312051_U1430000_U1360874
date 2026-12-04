@@ -67,6 +67,7 @@ import com.example.klspaint.ui.theme.onEmphasis
 import com.example.klspaint.viewmodel.AuthViewModel
 import com.example.klspaint.viewmodel.CloudViewModel
 import com.example.klspaint.viewmodel.KLSViewModel
+import androidx.compose.ui.platform.LocalContext
 
 
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -85,6 +86,19 @@ fun MainWindow(
     var emailInput by remember { mutableStateOf("") }
     var drawingToShareTitle by remember { mutableStateOf("") }
     var drawingToShareImagePath by remember { mutableStateOf("") }
+
+
+    // display feedback for cloud operations
+    val context = LocalContext.current
+    LaunchedEffect(cloudViewModel.message) {
+        android.util.Log.d("CloudFeedback", "Message: ${cloudViewModel.message}")
+
+
+        if (cloudViewModel.message.isNotBlank()) {
+            android.widget.Toast.makeText(
+                context, cloudViewModel.message, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // get saved drawings from Room
     val drawings by klsViewModel.allDrawings.collectAsStateWithLifecycle()
