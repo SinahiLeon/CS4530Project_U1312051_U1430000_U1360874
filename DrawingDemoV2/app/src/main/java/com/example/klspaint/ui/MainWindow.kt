@@ -8,8 +8,12 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +25,7 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.AttachEmail
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -81,7 +86,7 @@ fun MainWindow(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var selectedIndex by remember { mutableIntStateOf(0) }
-    val options = listOf("Local", "Cloud", "Shared By Me", "Shared With Me")
+    val options = listOf("Local", "Cloud", "Shared\nBy Me", "Shared\nWith Me")
     var showShareDialog by remember { mutableStateOf(false) }
     var emailInput by remember { mutableStateOf("") }
     var drawingToShareTitle by remember { mutableStateOf("") }
@@ -213,12 +218,13 @@ fun MainWindow(
             Spacer(modifier = Modifier.height(20.dp))
 
 
-            SingleChoiceSegmentedButtonRow {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.height(IntrinsicSize.Max)) {
                 options.forEachIndexed { index, label ->
                     SegmentedButton(
+                        modifier = Modifier.fillMaxHeight(),
                         shape = SegmentedButtonDefaults.itemShape(
                             index = index,
-                            count = options.size
+                            count = options.size,
                         ),
                         onClick = { selectedIndex = index },
                         selected = index == selectedIndex,
@@ -280,12 +286,15 @@ fun MainWindow(
                                         }, colors = ButtonDefaults.buttonColors(
                                             containerColor = Emphasis,
                                             contentColor = onEmphasis
-                                        ), modifier = Modifier
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier
+                                            .defaultMinSize(minWidth = 1.dp, minHeight = 1.dp)
                                             .semantics {
                                                 contentDescription = "Backup drawing ${drawing.id}"
                                             }
                                     ) {
-                                        Text("Backup")
+                                        Text("Backup", fontSize = 14.sp)
                                     }
                                     Button(
                                         onClick = {
@@ -299,18 +308,21 @@ fun MainWindow(
                                         }, colors = ButtonDefaults.buttonColors(
                                             containerColor = Emphasis,
                                             contentColor = onEmphasis
-                                        ), modifier = Modifier
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier
+                                            .defaultMinSize(minWidth = 1.dp, minHeight = 1.dp)
                                             .semantics {
                                                 contentDescription = "Share drawing: ${drawing.id}"
                                             }
                                     ) {
-                                        Text("Share")
+                                        Text("Share", fontSize = 14.sp)
                                     }
                                     IconButton(onClick = {
                                         klsViewModel.shareDrawing(drawing)
                                     }) {
                                         Icon(
-                                            imageVector = Icons.Default.AttachEmail,
+                                            imageVector = Icons.Filled.Share,
                                             contentDescription = "Share drawing to apps",
                                             tint = onBackground,
                                             modifier = Modifier.size(28.dp)
@@ -385,18 +397,21 @@ fun MainWindow(
                                             }, colors = ButtonDefaults.buttonColors(
                                                 containerColor = Emphasis,
                                                 contentColor = onEmphasis
-                                            ), modifier = Modifier
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                            modifier = Modifier
+                                                .defaultMinSize(minWidth = 1.dp, minHeight = 1.dp)
                                                 .semantics {
                                                     contentDescription = "Share drawing: ${drawing.id}"
                                                 }
                                         ) {
-                                            Text("Share")
+                                            Text("Share", fontSize = 14.sp)
                                         }
                                         IconButton(onClick = {
                                             klsViewModel.shareDrawing(KLSDrawing(name = title, imagePath = ""))
                                         }) {
                                             Icon(
-                                                imageVector = Icons.Default.AttachEmail,
+                                                imageVector = Icons.Filled.Share,
                                                 contentDescription = "Share drawing to apps",
                                                 tint = onBackground,
                                                 modifier = Modifier.size(28.dp)
@@ -467,12 +482,14 @@ fun MainWindow(
                                             containerColor = Emphasis,
                                             contentColor = onEmphasis
                                         ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                         modifier = Modifier
+                                            .defaultMinSize(minWidth = 1.dp, minHeight = 1.dp)
                                             .semantics {
                                                 contentDescription = "Unshare drawing $title"
                                             }
                                     ) {
-                                        Text("Unshare")
+                                        Text("Unshare", fontSize = 14.sp)
                                     }
                                 }
                             }
@@ -503,7 +520,6 @@ fun MainWindow(
                                 imagePath = imageUrl,
                                 name = title
                             )
-
 
                             Button(
                                 onClick = {
@@ -539,12 +555,14 @@ fun MainWindow(
                                             containerColor = Emphasis,
                                             contentColor = onEmphasis
                                         ),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                         modifier = Modifier
+                                            .defaultMinSize(minWidth = 1.dp, minHeight = 1.dp)
                                             .semantics {
                                                 contentDescription = "Share drawing $title"
                                             }
                                     ) {
-                                        Text("Share")
+                                        Text("Share", fontSize = 14.sp)
                                     }
                                 }
                             }

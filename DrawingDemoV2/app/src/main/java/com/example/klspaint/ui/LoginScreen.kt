@@ -9,7 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.klspaint.ui.theme.Background
+import com.example.klspaint.ui.theme.Emphasis
 import com.example.klspaint.ui.theme.Surface
+import com.example.klspaint.ui.theme.onBackground
+import com.example.klspaint.ui.theme.onEmphasis
 import com.example.klspaint.viewmodel.AuthViewModel
 
 @Composable
@@ -62,7 +66,8 @@ import com.example.klspaint.viewmodel.AuthViewModel
                     label = { Text("Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -72,6 +77,10 @@ import com.example.klspaint.viewmodel.AuthViewModel
                     onClick = {
                         authViewModel.signIn(email, password)
                     },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Background,
+                        contentColor = onBackground
+                    ),
                     enabled = !authViewModel.isLoading &&
                             email.isNotBlank() &&
                             password.isNotBlank(),
