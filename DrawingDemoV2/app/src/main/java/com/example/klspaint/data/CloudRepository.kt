@@ -192,4 +192,26 @@ class CloudRepository {
         }
         return null
     }
+
+
+    suspend fun unshareDrawing(drawingId: String) {
+        if (currentUser == null)
+        {
+            message = "User not signed in"
+            return
+        }
+        try {
+            db.collection("SharedDrawings")
+                .document(drawingId)
+                .delete()
+                .await()
+            message = "Drawing unshared successfully"
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            message = "Error unsharing drawing: ${e.message}"
+            Log.e("Firestore", "Error unsharing", e)
+
+        }
+    }
 }

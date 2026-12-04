@@ -56,6 +56,14 @@ class CloudViewModel(
         sharedWithSnapshot = null
         sharedBySnapshot = null
     }
+
+
+    fun unshareDrawing(drawingId: String) {
+        viewModelScope.launch {
+            cloudRepository.unshareDrawing(drawingId)
+            sharedBySnapshot = cloudRepository.getSharedImages(isReceiver = true)
+        }
+    }
 }
 
 object CloudViewModelProvider {

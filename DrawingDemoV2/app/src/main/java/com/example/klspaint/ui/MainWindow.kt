@@ -395,7 +395,7 @@ fun MainWindow(
                     }
                 }
             }
-            // Shared By
+            // Shared By Me
             else if (selectedIndex == 2) {
                 LaunchedEffect(selectedIndex) {
                     cloudViewModel.getSharedImages()
@@ -447,7 +447,7 @@ fun MainWindow(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Button(
                                         onClick = {
-                                            klsViewModel.shareDrawing(KLSDrawing(name = title, imagePath = ""))
+                                            cloudViewModel.unshareDrawing(drawing.id)
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = Emphasis,
@@ -455,10 +455,10 @@ fun MainWindow(
                                         ),
                                         modifier = Modifier
                                             .semantics {
-                                                contentDescription = "Share drawing $title"
+                                                contentDescription = "Unshare drawing $title"
                                             }
                                     ) {
-                                        Text("Share")
+                                        Text("Unshare")
                                     }
                                 }
                             }
@@ -466,7 +466,7 @@ fun MainWindow(
                     }
                 }
             }
-            // Shared With
+            // Shared With Me
             else if (selectedIndex == 3) {
                 LaunchedEffect(selectedIndex) {
                     cloudViewModel.getSharedImages()
