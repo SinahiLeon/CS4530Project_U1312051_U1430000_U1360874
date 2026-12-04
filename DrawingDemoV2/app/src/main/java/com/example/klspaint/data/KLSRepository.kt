@@ -23,16 +23,23 @@ import java.time.LocalDateTime
 class KLSRepository(val scope: CoroutineScope, private val dao: KLSDAO) {
     val allDrawings = dao.allDrawings()
     @RequiresApi(Build.VERSION_CODES.O)
-    fun addDrawing(klsDrawing: KLSDrawing){
+    fun addDrawing(klsDrawing: KLSDrawing) {
         scope.launch {
-            allDrawings.collect { currentList ->
-                var namePresent = currentList.any { it.name == klsDrawing.name }
-                while(namePresent) {
-                    klsDrawing.name = LocalDateTime.now().toString()
-                    namePresent = currentList.any { it.name == klsDrawing.name }
-                }
-                dao.addDrawing(klsDrawing)
+            val currentList = allDrawings.firstOrNull().orEmpty()
+
+            var namePresent = currentList.any {
+                it.name == klsDrawing.name
             }
+
+            while (namePresent) {
+                klsDrawing.name = LocalDateTime.now().toString()
+
+                namePresent = currentList.any {
+                    it.name == klsDrawing.name
+                }
+            }
+
+            dao.addDrawing(klsDrawing)
         }
     }
 

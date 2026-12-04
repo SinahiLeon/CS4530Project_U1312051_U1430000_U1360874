@@ -421,8 +421,7 @@ fun MainWindow(
 
                             Button(
                                 onClick = {
-                                    // TODO: uncomment later
-//                                    klsViewModel.loadDrawingCloud(cloudDrawing)
+                                    klsViewModel.loadDrawingCloud(cloudDrawing)
                                     myNavController.navigate("canvas")
 
                                 },
@@ -448,8 +447,7 @@ fun MainWindow(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Button(
                                         onClick = {
-                                            // TODO: uncomment later
-//                                            klsViewModel.shareDrawing(KLSDrawing(name = title, imagePath = ""))
+                                            klsViewModel.shareDrawing(KLSDrawing(name = title, imagePath = ""))
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = Emphasis,
@@ -495,8 +493,8 @@ fun MainWindow(
 
                             Button(
                                 onClick = {
-                                    // TODO: uncomment later
-//                                    klsViewModel.loadDrawingCloud(cloudDrawing)
+                                    android.util.Log.d("CloudDrawing", "Shared drawing clicked")
+                                    klsViewModel.loadDrawingCloud(cloudDrawing)
                                     myNavController.navigate("canvas")
                                 },
                                 colors = ButtonDefaults.buttonColors(
